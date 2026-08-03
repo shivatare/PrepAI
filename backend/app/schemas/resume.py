@@ -1,0 +1,17 @@
+from pydantic import BaseModel
+
+
+class ResumeResponse(BaseModel):
+
+    id: int
+
+    filename: str
+
+    filepath: str
+
+    filetype: str | None = None
+
+    filesize: int | None = None
+
+    class Config:
+        from_attributes = True
