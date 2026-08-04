@@ -26,6 +26,8 @@ class Resume(Base):
     # ADD THIS
     parsed_text = Column(String)
 
+    skills = Column(String)
+
     user = relationship(
         "User",
         back_populates="resume"

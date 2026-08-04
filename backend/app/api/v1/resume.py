@@ -15,6 +15,7 @@ from app.database.database import get_db
 from app.api.dependencies import get_current_user
 from app.services.resume_parser import parse_resume
 from app.services.text_cleaner import clean_resume_text
+from app.services.skill_extractor import extract_skills
 
 from app.models.user import User
 from app.models.resume import Resume
@@ -86,6 +87,10 @@ def upload_resume(
     parsed_text = parse_resume(filepath)
 
     parsed_text = clean_resume_text(parsed_text)
+
+    skills = extract_skills(parsed_text)
+
+    skills_text = ", ".join(skills)
 
     existing = db.query(Resume).filter(
         Resume.user_id == current_user.id

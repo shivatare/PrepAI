@@ -13,5 +13,9 @@ class ResumeResponse(BaseModel):
 
     filesize: int | None = None
 
+    parsed_text: str | None = None
+
+    skills: str | None = None
+
     class Config:
         from_attributes = True
