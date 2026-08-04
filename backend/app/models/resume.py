@@ -23,7 +23,13 @@ class Resume(Base):
 
     filesize = Column(Integer)
 
+    # ADD THIS
+    parsed_text = Column(String)
+
     user = relationship(
-    "User",
-    back_populates="resume"
-)
+        "User",
+        back_populates="resume"
+    )
+
+
+print("Loaded Resume model from:", __file__)

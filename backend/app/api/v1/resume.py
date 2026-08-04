@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.api.dependencies import get_current_user
+from app.services.resume_parser import parse_resume
+from app.services.text_cleaner import clean_resume_text
 
 from app.models.user import User
 from app.models.resume import Resume
@@ -81,6 +83,9 @@ def upload_resume(
             file.file,
             buffer
         )
+    parsed_text = parse_resume(filepath)
+
+    parsed_text = clean_resume_text(parsed_text)
 
     existing = db.query(Resume).filter(
         Resume.user_id == current_user.id
@@ -92,18 +97,24 @@ def upload_resume(
         existing.filepath = filepath
         existing.filetype = extension
         existing.filesize = len(content)
+        existing.parsed_text = parsed_text
 
         db.commit()
         db.refresh(existing)
 
         return existing
+    
+    print("Resume class:", Resume)
+    print("Resume module:", Resume.__module__)
+    print("Columns:", list(Resume.__table__.columns.keys()))
 
     resume = Resume(
         user_id=current_user.id,
         filename=filename,
         filepath=filepath,
         filetype=extension,
-        filesize=len(content)
+        filesize=len(content),
+        parsed_text=parsed_text
     )
 
     db.add(resume)
