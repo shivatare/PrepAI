@@ -28,6 +28,10 @@ class Resume(Base):
 
     skills = Column(String)
 
+    education = Column(String)
+
+    experience = Column(String)
+
     user = relationship(
         "User",
         back_populates="resume"

@@ -17,5 +17,9 @@ class ResumeResponse(BaseModel):
 
     skills: str | None = None
 
+    education: str | None = None
+
+    experience: str | None = None
+
     class Config:
         from_attributes = True

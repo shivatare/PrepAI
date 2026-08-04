@@ -16,6 +16,8 @@ from app.api.dependencies import get_current_user
 from app.services.resume_parser import parse_resume
 from app.services.text_cleaner import clean_resume_text
 from app.services.skill_extractor import extract_skills
+from app.services.education_extractor import extract_education
+from app.services.experience_extractor import extract_experience
 
 from app.models.user import User
 from app.models.resume import Resume
@@ -92,6 +94,12 @@ def upload_resume(
 
     skills_text = ", ".join(skills)
 
+    education = extract_education(parsed_text)
+    education_text = ", ".join(education)
+
+    experience = extract_experience(parsed_text)
+    experience_text = ", ".join(experience)
+
     existing = db.query(Resume).filter(
         Resume.user_id == current_user.id
     ).first()
@@ -103,6 +111,9 @@ def upload_resume(
         existing.filetype = extension
         existing.filesize = len(content)
         existing.parsed_text = parsed_text
+        existing.skills = skills_text
+        existing.education = education_text
+        existing.experience = experience_text
 
         db.commit()
         db.refresh(existing)
@@ -119,7 +130,9 @@ def upload_resume(
         filepath=filepath,
         filetype=extension,
         filesize=len(content),
-        parsed_text=parsed_text
+        parsed_text=parsed_text,
+        education=education_text,
+        experience=experience_text
     )
 
     db.add(resume)
