@@ -23,7 +23,6 @@ class Resume(Base):
 
     filesize = Column(Integer)
 
-    # ADD THIS
     parsed_text = Column(String)
 
     skills = Column(String)
@@ -31,6 +30,10 @@ class Resume(Base):
     education = Column(String)
 
     experience = Column(String)
+
+    projects = Column(String)
+
+    certifications = Column(String)
 
     user = relationship(
         "User",

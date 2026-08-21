@@ -13,11 +13,16 @@ from sqlalchemy.orm import Session
 
 from app.database.database import get_db
 from app.api.dependencies import get_current_user
+
 from app.services.resume_parser import parse_resume
 from app.services.text_cleaner import clean_resume_text
+
 from app.services.skill_extractor import extract_skills
 from app.services.education_extractor import extract_education
 from app.services.experience_extractor import extract_experience
+from app.services.section_detector import detect_sections
+from app.services.project_extractor import extract_projects
+from app.services.certification_extractor import extract_certifications
 
 from app.models.user import User
 from app.models.resume import Resume
@@ -90,16 +95,53 @@ def upload_resume(
 
     parsed_text = clean_resume_text(parsed_text)
 
-    skills = extract_skills(parsed_text)
+    sections = detect_sections(parsed_text)
 
+    print("Sections found:")
+    for key, value in sections.items():
+        print(f"{key}: {len(value)} lines")
+
+    skills = extract_skills(
+    "\n".join(sections["skills"])
+    )
+
+    education = extract_education(
+    "\n".join(sections["education"])
+    )
+
+    experience = extract_experience(
+    "\n".join(sections["experience"])
+    )
+
+    projects = extract_projects(
+    "\n".join(sections["projects"])
+    )
+    
+    certifications = extract_certifications(
+    "\n".join(sections["certifications"])
+    )
+
+    from app.services.contact_extractor import extract_contact
+
+    contact = extract_contact(parsed_text)
+
+    print("Skills:", skills)
+    print("Education:", education)
+    print("Experience:", experience)
+    print("Projects:", projects)
+    print("Certifications:", certifications)
+
+     
     skills_text = ", ".join(skills)
 
-    education = extract_education(parsed_text)
     education_text = ", ".join(education)
 
-    experience = extract_experience(parsed_text)
     experience_text = ", ".join(experience)
 
+    projects_text = "|||".join(projects)
+
+    certifications_text = ", ".join(certifications)
+    
     existing = db.query(Resume).filter(
         Resume.user_id == current_user.id
     ).first()
@@ -114,6 +156,11 @@ def upload_resume(
         existing.skills = skills_text
         existing.education = education_text
         existing.experience = experience_text
+        existing.projects = projects_text
+        existing.certifications = certifications_text
+
+        print(type(existing.projects))
+        print(existing.projects)
 
         db.commit()
         db.refresh(existing)
@@ -130,9 +177,18 @@ def upload_resume(
         filepath=filepath,
         filetype=extension,
         filesize=len(content),
+
         parsed_text=parsed_text,
+
+        skills=skills_text,
+        
         education=education_text,
-        experience=experience_text
+
+        experience=experience_text,
+
+        projects=projects_text,
+
+        certifications=certifications_text
     )
 
     db.add(resume)

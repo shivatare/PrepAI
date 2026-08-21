@@ -21,5 +21,9 @@ class ResumeResponse(BaseModel):
 
     experience: str | None = None
 
+    projects: str | None = None
+
+    certifications: str | None = None
+
     class Config:
         from_attributes = True

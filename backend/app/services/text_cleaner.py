@@ -6,12 +6,16 @@ def clean_resume_text(text: str):
     if not text:
         return ""
 
-    text = re.sub(r"\s+", " ", text)
+    # Normalize Windows line endings
+    text = text.replace("\r\n", "\n")
 
-    text = re.sub(r"\n+", "\n", text)
-
+    # Replace tabs with spaces
     text = re.sub(r"\t+", " ", text)
 
-    text = text.strip()
+    # Remove extra spaces, but keep line breaks
+    text = re.sub(r"[ ]{2,}", " ", text)
 
-    return text
+    # Remove multiple blank lines
+    text = re.sub(r"\n{2,}", "\n", text)
+
+    return text.strip()
